@@ -3,6 +3,7 @@ class Llvm < Formula
   homepage "https://llvm.org/"
   # The LLVM Project is under the Apache License v2.0 with LLVM Exceptions
   license "Apache-2.0" => { with: "LLVM-exception" }
+  revision 1
   head "https://github.com/llvm/llvm-project.git", branch: "main"
 
   stable do
@@ -15,6 +16,9 @@ class Llvm < Formula
       url "https://github.com/llvm/llvm-project/compare/1381ad497b9a6d3da630cbef53cbfa9ddf117bb6...40a8c7c0ff3f688b690e4c74db734de67f0f89e9.diff"
       sha256 "f6dafd762737eb79761ab7ef814a9fc802ec4bb8d20f46691f07178053b0eb36"
     end
+    # Fix undefined reference issues when mixing Homebrew LLVM 21.1.0 with system libc++
+    # https://github.com/Homebrew/homebrew-core/issues/235411
+    patch :DATA
   end
 
   livecheck do
@@ -849,3 +853,18 @@ class Llvm < Formula
     end
   end
 end
+
+__END__
+diff --git a/libcxx/include/__configuration/availability.h b/libcxx/include/__configuration/availability.h
+index ae58e36b508b..82ba4ea9f614 100644
+--- a/libcxx/include/__configuration/availability.h
++++ b/libcxx/include/__configuration/availability.h
+@@ -84,7 +84,7 @@
+ // in all versions of the library are available.
+ #if !_LIBCPP_HAS_VENDOR_AVAILABILITY_ANNOTATIONS
+ 
+-#  define _LIBCPP_INTRODUCED_IN_LLVM_21 1
++#  define _LIBCPP_INTRODUCED_IN_LLVM_21 0
+ #  define _LIBCPP_INTRODUCED_IN_LLVM_21_ATTRIBUTE /* nothing */
+ 
+ #  define _LIBCPP_INTRODUCED_IN_LLVM_20 1
